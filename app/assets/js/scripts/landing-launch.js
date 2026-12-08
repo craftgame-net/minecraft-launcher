@@ -124,6 +124,22 @@ async function dlAsync(login = true) {
     const versionData = await mojangIndexProcessor.getVersionJson()
 
     if(login) {
+        // The session token may have expired while the launcher sat idle or during downloads,
+        // so re-validate/refresh it right before handing it to the game.
+        setLaunchDetails(Lang.queryJS('landing.dlAsync.preparingToLaunch'))
+        let sessionValid = false
+        try {
+            sessionValid = await AuthManager.validateAccount()
+        } catch(err) {
+            loggerLaunchSuite.error('Error while validating session before launch.', err)
+        }
+        if(!sessionValid) {
+            loggerLaunchSuite.warn('Session is no longer valid, re-authentication required.')
+            toggleLaunchArea(false)
+            validateSelectedAccount()
+            return
+        }
+
         const authUser = ConfigManager.getAccount()
         loggerLaunchSuite.info(`Sending selected account (${authUser.displayName}) to ProcessBuilder.`)
         let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, remote.app.getVersion())
