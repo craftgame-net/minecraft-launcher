@@ -1,95 +1,347 @@
-name: Release
+name: Rust build
 
+# Builds installable packages for all platforms and uploads them as workflow
+# artifacts. A release is created only when a `v*` tag is pushed (the tag must
+# equal the workspace version): the `release` job signs the update manifest
+# and publishes the packages. Branch pushes and pull requests never release.
 on:
   push:
+    branches:
+      - go-rust
     tags:
-      - 'v*'
+      - "v*"
+    paths-ignore:
+      - "**/*.md"
+  pull_request:
+    branches:
+      - go-rust
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
 
+# A newer run on the same ref replaces the running one.
 concurrency:
-  group: ${{ github.ref }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Incremental artifacts are never reused in CI and only bloat the cache.
+  CARGO_INCREMENTAL: 0
+  CARGO_NET_RETRY: 10
+  RUST_BACKTRACE: short
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  draft:
+  lint:
+    name: lint
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: write
-      actions: write
-
-    outputs:
-      match: ${{ steps.verify.outputs.match }}
-
+    timeout-minutes: 30
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v6
-
-      - name: Set up Node
-        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          persist-credentials: false
 
-      - name: Verify tag matches package.json version
-        id: verify
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          VERSION="$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "$VERSION" ]; then
-            echo "::warning::Tag ${GITHUB_REF_NAME} does not match package.json version ${VERSION}. Stopping the run."
-            echo "**Tag \`${GITHUB_REF_NAME}\` does not match version \`${VERSION}\` — release stopped.**" >> "$GITHUB_STEP_SUMMARY"
-            echo "match=false" >> "$GITHUB_OUTPUT"
-            gh run cancel "$GITHUB_RUN_ID" || true
-            exit 0
-          fi
-          echo "match=true" >> "$GITHUB_OUTPUT"
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
-      - name: Create draft release
-        if: steps.verify.outputs.match == 'true'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux build dependencies
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" --generate-notes
-          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config cmake clang \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxcb-xkb-dev \
+            libfontconfig-dev libfreetype-dev libvulkan-dev \
+            libdrm-dev libgbm-dev libssl-dev
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   build:
-    needs: draft
-    if: needs.draft.outputs.match == 'true'
-
+    name: ${{ matrix.name }}
+    needs: lint
     runs-on: ${{ matrix.os }}
-
-    permissions:
-      contents: write
-
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        include:
+          - name: windows-x64
+            os: windows-latest
+            package: dist/*.exe
+          - name: linux-x64
+            os: ubuntu-22.04
+            package: dist/*.deb
+          - name: macos-arm64
+            os: macos-latest # Apple Silicon
+            package: dist/*.dmg
 
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v6
-
-      - name: Set up Node
-        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          persist-credentials: false
+          # Full history and tags: the dev version counts commits since the last tag.
+          fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: 3.x
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
 
-      - name: Install Dependencies
-        run: npm ci
-        shell: bash
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
 
-      - name: Build and publish
+      # Builds that are not a release get `<version>-dev.<commits since the
+      # last v* tag>.g<short hash>`, e.g. 1.0.1-dev.12.gabc1234. It sorts below
+      # the release, so a dev build is offered the real release as an update.
+      # The version is rewritten only in this checkout (Cargo.toml and the
+      # workspace entries of Cargo.lock, so `--locked` still holds).
+      - name: Set the dev version
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: |
+          base=$(grep -m1 -E '^version[[:space:]]*=' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          if [ -n "$last" ]; then
+            count=$(git rev-list --count "$last..HEAD")
+          else
+            count=$(git rev-list --count HEAD)
+          fi
+          version="$base-dev.$count.g$(git rev-parse --short=7 HEAD)"
+          echo "Dev version: $version"
+          python3 - "$base" "$version" <<'PY'
+          import re, sys
+          base, version = sys.argv[1:3]
+          toml = open("Cargo.toml").read()
+          toml = toml.replace(f'version = "{base}"', f'version = "{version}"', 1)
+          open("Cargo.toml", "w").write(toml)
+          lock = open("Cargo.lock").read()
+          for name in ("cgnml", "cgnml-core"):
+              lock, n = re.subn(
+                  rf'(name = "{name}"\nversion = ")[^"]+(")', rf'\g<1>{version}\g<2>', lock)
+              assert n == 1, name
+          open("Cargo.lock", "w").write(lock)
+          PY
+
+      - name: Read version
+        id: version
+        run: |
+          # First `version = "x.y.z"` line of the root Cargo.toml is [workspace.package].
+          version=$(grep -m1 -E '^version[[:space:]]*=' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config cmake clang \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libx11-xcb-dev libxcb1-dev libxcb-xkb-dev \
+            libfontconfig-dev libfreetype-dev libvulkan-dev \
+            libdrm-dev libgbm-dev libssl-dev
+
+      - name: Install Metal toolchain
+        if: runner.os == 'macOS'
+        # Newer Xcode images ship the Metal compiler as a separate component.
+        run: xcrun -f metal || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Build
+        run: cargo build --release -p cgnml --locked
+
+      # ---- Windows: NSIS installer ----
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
         env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: npm run dist -- --publish always
-        shell: bash
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          choco install nsis -y --no-progress
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { $makensis = "$env:ProgramFiles\NSIS\makensis.exe" }
+          $core = $env:VERSION -replace '[-+].*$', ''
+          New-Item -ItemType Directory -Force dist | Out-Null
+          & $makensis /V2 `
+            "/DVERSION=$env:VERSION" `
+            "/DVERSION_NUM=$core.0" `
+            "/DEXE=$PWD\target\release\cgnml.exe" `
+            "/DOUTFILE=$PWD\dist\CraftGameLauncher-Setup-$env:VERSION.exe" `
+            packaging\windows\installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+
+      # ---- Linux: .deb ----
+      - name: Install cargo-deb
+        if: runner.os == 'Linux'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: Build .deb
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist
+          cargo deb -p cgnml --no-build --output dist/
+
+      # ---- macOS: .app + .dmg ----
+      - name: Build macOS app and dmg
+        if: runner.os == 'macOS'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          app="dist/CraftGame Launcher.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp target/release/cgnml "$app/Contents/MacOS/cgnml"
+          cp packaging/icons/icon.icns "$app/Contents/Resources/icon.icns"
+          # The bundle version must be plain numbers: drop the -dev suffix.
+          sed "s/@VERSION@/${VERSION%%[-+]*}/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+          plutil -lint "$app/Contents/Info.plist"
+          # Ad-hoc signature only (no Developer ID certificate yet).
+          codesign --force --deep --sign - "$app"
+          stage=$(mktemp -d)
+          cp -R "$app" "$stage/"
+          ln -s /Applications "$stage/Applications"
+          hdiutil create -volname "CraftGame Launcher" -srcfolder "$stage" \
+            -ov -format UDZO "dist/CraftGameLauncher-$VERSION-arm64.dmg"
+
+      # Uploads the package as-is. `archive: false` accepts exactly one file.
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ matrix.package }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check the tag against the version
+        id: version
+        run: |
+          version=$(grep -m1 -E '^version[[:space:]]*=' Cargo.toml | sed -E 's/.*"([^"]+)".*/\1/')
+          test -n "$version"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match Cargo.toml version $version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Download packages
+        uses: actions/download-artifact@v7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Install minisign
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends minisign jq
+
+      - name: Build the update manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        working-directory: dist
+        run: |
+          shopt -s nullglob
+          files=(*.exe *.deb *.dmg)
+          test "${#files[@]}" -ge 3 || { echo "Expected an .exe, a .deb and a .dmg, found: ${files[*]}" >&2; exit 1; }
+          manifest=$(jq -n --arg v "$VERSION" '{version: $v, assets: {}}')
+          for f in "${files[@]}"; do
+            sum=$(sha256sum "$f" | cut -d' ' -f1)
+            size=$(stat -c %s "$f")
+            manifest=$(jq --arg f "$f" --arg s "$sum" --argjson z "$size" \
+              '.assets[$f] = {sha256: $s, size: $z}' <<<"$manifest")
+          done
+          printf '%s\n' "$manifest" > manifest.json
+          cat manifest.json
+
+      # Electron launchers (0.15.x) update from `latest.yml` (Windows) and
+      # `latest-linux.yml` (Linux) of the latest release: the file they
+      # download is whatever these name. This moves them to the Rust packages.
+      # The format is that of electron-builder; the sha512 is base64.
+      - name: Build the feeds of the Electron updater
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        working-directory: dist
+        run: |
+          feed() {
+            local out=$1 file=$2
+            local sum size
+            sum=$(openssl dgst -sha512 -binary "$file" | base64 -w0)
+            size=$(stat -c %s "$file")
+            {
+              echo "version: $VERSION"
+              echo "files:"
+              echo "  - url: $file"
+              echo "    sha512: $sum"
+              echo "    size: $size"
+              echo "path: $file"
+              echo "sha512: $sum"
+              echo "releaseDate: '$(date -u +%Y-%m-%dT%H:%M:%S.000Z)'"
+            } > "$out"
+            cat "$out"
+          }
+          feed latest.yml "CraftGameLauncher-Setup-$VERSION.exe"
+          deb=$(ls ./*.deb | head -n1)
+          feed latest-linux.yml "$(basename "$deb")"
+
+      - name: Sign the manifest
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          MINISIGN_KEY: ${{ secrets.MINISIGN_KEY }}
+          MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
+        run: |
+          test -n "$MINISIGN_KEY" || { echo "Secret MINISIGN_KEY is not set" >&2; exit 1; }
+          key=$(mktemp)
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$MINISIGN_KEY" > "$key"
+          # The password comes from stdin; a key without a password ignores it.
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" \
+            -m dist/manifest.json -x dist/manifest.json.minisig \
+            -t "CraftGame Launcher $VERSION"
+
+      - name: Verify the signature with the key compiled into the launcher
+        run: |
+          pub=$(grep -oP 'PUBLIC_KEY: &str = "\K[^"]+' crates/core/src/updater/mod.rs)
+          test -n "$pub"
+          minisign -V -P "$pub" -m dist/manifest.json -x dist/manifest.json.minisig
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          # A tag with a suffix (v1.1.0-beta.1) is a prerelease.
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --generate-notes "${flags[@]}"

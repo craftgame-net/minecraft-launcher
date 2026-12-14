@@ -1,0 +1,10 @@
+# Custom Language File for Launcher Customizer
+
+[ejs.app]
+title = "CraftGame.net / Launcher"
+
+[ejs.landing]
+mediaWebsiteURL = "https://craftgame.net/"
+mediaMapUrl = "https://link.craftgame.net/cgnmv"
+mediaGitHubURL = "https://craftgame.net/"
+mediaDiscordURL = "https://link.craftgame.net/cgnds"

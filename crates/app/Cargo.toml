@@ -1,0 +1,57 @@
+[package]
+name = "cgnml"
+description = "CraftGame Launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "cgnml"
+path = "src/main.rs"
+
+[dependencies]
+cgnml-core.workspace = true
+anyhow.workspace = true
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["wayland", "x11", "font-kit"] }
+interprocess = "2.4.11"
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "macros"] }
+tracing.workspace = true
+async-channel = "2.5.0"
+unicode-segmentation = "1.14.0"
+open = "5.4.5"
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+
+[target."cfg(windows)".dependencies]
+winreg = "0.56.0"
+
+[target."cfg(windows)".build-dependencies]
+winresource = "0.1.34"
+
+[package.metadata.deb]
+name = "cgn.minecraft-launcher"
+maintainer = "CraftGame.net"
+copyright = "CraftGame.net"
+extended-description = "Launcher to play on CraftGame.net"
+section = "games"
+priority = "optional"
+# Same package name as earlier builds, so dpkg upgrades it in place.
+# GPUI loads Vulkan, Wayland, xkbcommon and fontconfig at runtime.
+depends = "$auto, libvulkan1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libfontconfig1, xdg-utils"
+assets = [
+    ["target/release/cgnml", "usr/bin/cgnml", "755"],
+    ["../../packaging/linux/craftgame-launcher.desktop", "usr/share/applications/craftgame-launcher.desktop", "644"],
+    ["../../packaging/icons/16x16.png", "usr/share/icons/hicolor/16x16/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/24x24.png", "usr/share/icons/hicolor/24x24/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/32x32.png", "usr/share/icons/hicolor/32x32/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/48x48.png", "usr/share/icons/hicolor/48x48/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/64x64.png", "usr/share/icons/hicolor/64x64/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/128x128.png", "usr/share/icons/hicolor/128x128/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/256x256.png", "usr/share/icons/hicolor/256x256/apps/craftgame-launcher.png", "644"],
+    ["../../packaging/icons/icon-512.png", "usr/share/icons/hicolor/512x512/apps/craftgame-launcher.png", "644"],
+]
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile.workspace = true

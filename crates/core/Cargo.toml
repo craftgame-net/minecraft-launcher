@@ -1,0 +1,46 @@
+[package]
+name = "cgnml-core"
+description = "Non-UI logic of the CraftGame Launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["preserve_order"] }
+tokio = { workspace = true, features = ["net"] }
+reqwest.workspace = true
+tracing.workspace = true
+dirs = "6"
+toml = { version = "1.2.3", default-features = false, features = ["parse", "serde", "std"] }
+url = { version = "2.5.9", default-features = false, features = ["std"] }
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["std", "registry", "fmt"] }
+sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
+regex = "1.13.2"
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+md-5 = "0.11.0"
+futures-util = { version = "0.3.34", default-features = false, features = ["std"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+nodejs-semver = "8.0.1"
+hex = "0.4.3"
+flate2 = "1.1.11"
+tar = "0.4.46"
+indexmap = { version = "2.15.0", features = ["serde"] }
+discord-rich-presence = "1.1.0"
+getrandom = "0.4.4"
+hickory-resolver = "0.26.4"
+minisign-verify = "0.3.2"
+png = { version = "0.18.1", default-features = false }
+
+[dev-dependencies]
+minisign = "0.11.0"
+tempfile.workspace = true
+tokio = { workspace = true, features = ["net", "macros", "rt-multi-thread"] }
+
+[target."cfg(windows)".dependencies]
+windows-sys = { version = "0.101.0", features = ["Win32_Storage_FileSystem"] }
+winreg = "0.56.0"

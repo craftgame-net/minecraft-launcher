@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CraftGame Launcher
+Comment=CraftGame.net Minecraft launcher
+Exec=cgnml %U
+Icon=craftgame-launcher
+Terminal=false
+Categories=Game;
+StartupWMClass=craftgame-launcher
+MimeType=x-scheme-handler/cgnml;

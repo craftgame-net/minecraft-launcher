@@ -1,0 +1,355 @@
+[ejs.landing]
+updateAvailableTooltip = "Доступно обновление"
+usernamePlaceholder = "Логин"
+usernameEditButton = "Редактировать"
+settingsTooltip = "Настройки"
+serverStatus = "Сервер"
+serverStatusPlaceholder = "Оффлайн"
+launchButton = "Играть"
+launchButtonPlaceholder = "Сервер не выбран"
+launchButtonRunning = "Игра запущена"
+launchDetails = "Подождите"
+
+[ejs.login]
+loginCancelText = "Отменить"
+loginSubheader = "Логин Minecraft"
+loginEmailError = "* Некорректное значение"
+loginEmailPlaceholder = "Email или логин"
+loginPasswordError = "* Обязательно"
+loginPasswordPlaceholder = "Пароль"
+loginForgotPasswordLink = "https://minecraft.net/password/forgot/"
+loginForgotPasswordText = "Забыли пароль"
+loginRememberMeText = "Запомнить меня"
+loginButtonText = "Логин"
+loginNeedAccountLink = "https://minecraft.net/store/minecraft-java-edition/"
+loginNeedAccountText = "Нет аккаунта"
+loginPasswordDisclaimer1 = "Пароль уходит напрямую в Mojang и не сохраняется"
+loginPasswordDisclaimer2 = "{appName} не связан с Mojang AB"
+
+[ejs.loginOptions]
+loginOptionsTitle = "CraftGame.net"
+loginWithWebsite = "Войти"
+cancelButton = "Отмена"
+
+[ejs.overlay]
+serverSelectHeader = "Сервера"
+serverSelectConfirm = "Выбрать"
+serverSelectCancel = "Отмена"
+accountSelectHeader = "Выбрать аккаунт"
+accountSelectConfirm = "Выбрать"
+accountSelectCancel = "Отмена"
+
+[ejs.settings]
+navHeaderText = "Настройки"
+navAccount = "Профиль"
+navMinecraft = "Minecraft"
+navMods = "Моды"
+navJava = "Java"
+navLauncher = "Лаунчер"
+navAbout = "О приложении"
+navUpdates = "Обновления"
+navDone = "Сохранить"
+tabAccountHeaderText = "Профиль"
+tabAccountHeaderDesc = "" # todo: remove
+microsoftAccount = "Microsoft" #todo remove
+addMicrosoftAccount = "+ Аккаунт Microsoft" # todo rmove
+mojangAccount = "Mojang" # todo rmove
+addMojangAccount = "+ Аккаунт Mojang" # todo rmove
+minecraftTabHeaderText = "Minecraft"
+minecraftTabHeaderDesc = "" # todo rmove
+gameResolutionTitle = "Размер окна игры"
+launchFullscreenTitle = "Полноэкранный режим"
+autoConnectTitle = "Автоподключение к серверу" # todo rmove
+launchDetachedTitle = "Запуск отдельно от лаунчера" # todo rmove
+launchDetachedDesc = "Иначе закрытие лаунчера закроет игру" # todo rmove
+tabModsHeaderText = "Настройки модов"
+tabModsHeaderDesc = ""
+switchServerButton = "Переключить"
+requiredMods = "Обязательные моды"
+optionalMods = "Пользовательские моды"
+dropinMods = "Моды-добавки"
+addMods = "Добавить моды"
+dropinRefreshNote = "(F5 для обновления)"
+shaderpacks = "Шейдерпаки"
+shaderpackDesc = ""
+selectShaderpack = "Выбрать шейдерпак"
+tabJavaHeaderText = "Настройки Java"
+tabJavaHeaderDesc = ""
+memoryTitle = "Память"
+maxRAM = "Максимальная память"
+minRAM = "Минимальная память"
+memoryDesc = "От 3 Гб. Равные значения могут снизить задержки"
+memoryTotalTitle = "Всего"
+memoryAvailableTitle = "Доступно"
+javaExecutableTitle = "Исполняемый файл Java"
+javaExecSelDialogTitle = "Выберите исполняемый файл Java"
+javaExecSelButtonText = "Выбрать"
+javaExecDesc = ""
+javaPathDesc = "Путь заканчивается на <strong>{pathSuffix}</strong>"
+jvmOptsTitle = "Дополнительные параметры JVM"
+jvmOptsDesc = "<em>-Xms</em> и <em>-Xmx</em> подставляются автоматически"
+launcherTabHeaderText = "Настройки лаунчера"
+launcherTabHeaderDesc = ""
+allowPrereleaseTitle = "Предварительные обновления"
+allowPrereleaseDesc = "Могут быть нестабильны.<br>На предварительной версии включено всегда"
+dataDirectoryTitle = "Каталог данных"
+selectDataDirectory = "Каталог данных"
+chooseFolder = "Выбрать"
+dataDirectoryDesc = "Здесь хранятся игра и Java.<br>Скриншоты и миры лежат в папке экземпляра сервера"
+aboutTabHeaderText = "О приложении"
+aboutTabHeaderDesc = ""
+aboutTitle = "{appName}"
+stableRelease = "Стабильный релиз"
+versionText = "Версия "
+sourceGithub = "GitHub"
+support = "Поддержка"
+originalSource = "Оригинальный код"
+devToolsConsole = "Консоль разработчика"
+releaseNotes = "Примечания к релизу"
+changelog = "История изменений"
+noReleaseNotes = "Нет заметок"
+viewReleaseNotes = "Заметки на GitHub"
+launcherUpdatesHeaderText = "Обновления лаунчера"
+launcherUpdatesHeaderDesc = ""
+checkForUpdates = "Проверить обновления"
+whatsNew = "Что нового"
+updateReleaseNotes = "Обновить заметки"
+
+[ejs.waiting]
+waitingText = "Ожидание авторизации"
+
+[js.discord]
+waiting = "Сидит в лаунчере"
+state = "На сервере {shortId}"
+
+[js.index]
+microsoftLoginTitle = "Вход в Microsoft"
+microsoftLogoutTitle = "Выход из Microsoft"
+
+[js.login]
+login = "ВХОД"
+loggingIn = "ВХОД..."
+success = "УСПЕШНО"
+tryAgain = "Попробуйте ещё раз"
+
+[js.login.error]
+invalidValue = "* Некорректное значение"
+requiredValue = "* Обязательно"
+
+[js.login.error.unknown]
+title = "Неизвестная ошибка во время входа"
+desc = "Неизвестная ошибка. Подробности в консоли"
+
+[js.landing.launch]
+pleaseWait = "Подождите"
+failureTitle = "Ошибка при запуске"
+failureText = "Подробности в консоли (CTRL + Shift + i)"
+okay = "ОК"
+
+[js.landing.selectedAccount]
+noAccountSelected = "Аккаунт не выбран"
+
+[js.landing.selectedServer]
+noSelection = "Сервер не выбран"
+loading = "Загрузка.."
+
+[js.landing.serverStatus]
+server = "Сервер"
+offline = "Оффлайн"
+players = "Игроков"
+
+[js.landing.systemScan]
+checking = "Проверка системы…"
+noCompatibleJava = "Совместимая Java<br>не найдена"
+installJavaMessage = "Нужна 64-разрядная Java {major}. Установить?"
+installJava = "Установить Java"
+installJavaManually = "Установить вручную"
+javaDownloadPrepare = "Подготовка Java…"
+javaDownloadFailureTitle = "Не удалось загрузить Java"
+javaDownloadFailureText = "Подробности в консоли (CTRL + Shift + i)"
+javaRequired = "Нужна Java"
+javaRequiredMessage = 'Нужна 64-разрядная Java {major}.'
+javaRequiredDismiss = "Понятно"
+javaRequiredCancel = "Назад"
+
+[js.landing.downloadJava]
+findJdkFailure = "OpenJDK не найден"
+javaDownloadCorruptedError = "Хэш-сумма JDK не совпала, файл повреждён"
+extractingJava = "Распаковка Java"
+javaInstalled = "Java установлена"
+
+[js.landing.dlAsync]
+loadingServerInfo = "Загрузка сервера…"
+fatalError = "Фатальная ошибка"
+unableToLoadDistributionIndex = "Не удалось загрузить индекс дистрибуции. Обратитесь к администратору"
+pleaseWait = "Подождите"
+errorDuringLaunchTitle = "Ошибка запуска"
+seeConsoleForDetails = "Обратитесь к администратору"
+validatingFileIntegrity = "Проверка файлов…"
+errorDuringFileVerificationTitle = "Ошибка проверки файлов"
+downloadingFiles = "Загрузка файлов…"
+errorDuringFileDownloadTitle = "Ошибка загрузки файлов"
+preparingToLaunch = "Подготовка к запуску…"
+launchingGame = "Запуск…"
+launchWrapperNotDownloaded = 'LaunchWrapper не загрузился, игра не запустится.<br><br>Отключите антивирус и повторите. Если не помогло, <a href="https://github.com/craftgame-net/minecraft-launcher/issues">сообщите о проблеме</a> и укажите антивирус'
+doneEnjoyServer = "Запуск клиента…"
+checkConsoleForDetails = "Подробности в консоли (CTRL + Shift + i)"
+fileHashMismatch = "Файл не совпал с контрольной суммой"
+modsPinMismatch = "Файл мода не совпал с контрольной суммой"
+modsOffline = "Моды сервера не загружены: нет связи с Modrinth"
+modsUnresolved = "Моды сервера не загружены: ошибка индекса"
+
+[js.landing.discord]
+loading = "Загружает Minecraft..."
+joining = "Заходит на сервер"
+joined = "Исследует мир"
+
+[js.overlay]
+dismiss = "Закрыть"
+
+[js.settings.fileSelectors]
+executables = "Исполняемые файлы"
+allFiles = "Все файлы"
+
+[js.settings.mstfLogin]
+errorTitle = "Ошибка входа"
+errorMessage = "Не удалось войти в Microsoft. Повторите"
+okButton = "ОК"
+
+[js.settings.mstfLogout]
+errorTitle = "Ошибка выхода"
+errorMessage = "Не удалось выйти из Microsoft. Повторите"
+okButton = "ОК"
+
+[js.settings.authAccountSelect]
+selectButton = "Выбрать"
+selectedButton = "Выбран ✓"
+
+[js.settings.authAccountLogout]
+lastAccountWarningTitle = "Предупреждение<br>Это последний аккаунт"
+lastAccountWarningMessage = "Без аккаунта лаунчер не работает: придётся войти снова.<br><br>Выйти?"
+confirmButton = "Выйти"
+cancelButton = "Отмена"
+
+[js.settings.authAccountPopulate]
+username = "Имя пользователя"
+uuid = "UUID"
+selectAccount = "Выбрать"
+selectedAccount = "Выбран ✓"
+logout = "Выйти"
+
+[js.settings.dropinMods]
+removeButton = "Удалить"
+deleteFailedTitle = "Не удалось удалить<br>{fullName}"
+deleteFailedMessage = "Файл занят. Закройте его и повторите"
+failedToggleTitle = "Не удалось переключить<br>моды-добавки"
+okButton = "ОК"
+
+[js.settings.serverListing]
+mainServer = "Основной сервер"
+
+[js.settings.java]
+selectedJava = "Выбрано: Java {version} ({vendor})"
+invalidSelection = "Неверный выбор"
+requiresJava = "Нужна Java {major} x64"
+availableOptions = "Опции Java {major} (HotSpot VM)"
+
+[js.settings.about]
+preReleaseTitle = "Предварительный релиз"
+stableReleaseTitle = "Стабильный релиз"
+releaseNotesFailed = "Не удалось загрузить заметки"
+
+[js.settings.updates]
+newReleaseTitle = "Доступен новый релиз"
+newPreReleaseTitle = "Доступен новый предварительный релиз"
+downloadingButton = "Загрузка…"
+downloadButton = 'Загрузить с GitHub<span style="font-size: 10px;color: gray;text-shadow: none !important;">Закройте лаунчер и запустите dmg</span>'
+latestVersionTitle = "Версия актуальна"
+checkForUpdatesButton = "Проверить обновления"
+checkingForUpdatesButton = "Проверка…"
+
+[js.settings.msftLogin]
+errorTitle = "Ошибка входа в Microsoft"
+errorMessage = "Не удалось войти в Microsoft. Повторите"
+okButton = "ОК"
+
+[js.uibinder.startup]
+fatalErrorTitle = "Фатальная ошибка: нет индекса дистрибуции"
+fatalErrorMessage = "Нет связи с серверами и нет локальной копии. Без индекса дистрибуции лаунчер не запустится.<br><br>Проверьте интернет и перезапустите"
+closeButton = "Закрыть"
+
+[js.uibinder.validateAccount]
+failedMessageTitle = "Ошибка авторизации"
+failedMessage = "Не удалось обновить сессию <strong>{account}</strong>. Выберите другой аккаунт или войдите снова"
+failedMessageSelectAnotherAccount = "Не удалось обновить сессию <strong>{account}</strong>. Войдите снова"
+loginButton = "Войти"
+selectAnotherAccountButton = ""
+
+[js.uicore.autoUpdate]
+checkingForUpdateButton = "Проверка…"
+installNowButton = "Установить"
+checkForUpdatesButton = "Проверить обновления"
+
+[js.auth.microsoft.error]
+noProfileTitle = "Ошибка входа:<br>Профиль не настроен"
+noProfileDesc = "Профиль Minecraft не создан. Войдите через лаунчер Minecraft"
+okButton = "ОК"
+
+[uibinder.startup]
+fatalErrorTitle = "Фатальная ошибка: нет индекса дистрибуции"
+fatalErrorMessage = "Нет связи с серверами и нет локальной копии. Без индекса дистрибуции лаунчер не запустится.<br><br>Проверьте интернет и перезапустите"
+closeButton = "Закрыть"
+
+[uibinder.validateAccount]
+failedMessageTitle = "Ошибка авторизации"
+failedMessage = "Не удалось обновить сессию <strong>{account}</strong>. Выберите другой аккаунт или войдите снова"
+failedMessageSelectAnotherAccount = "Не удалось обновить сессию <strong>{account}</strong>. Войдите снова"
+loginButton = "Войти"
+selectAnotherAccountButton = ""
+
+[uicore.autoUpdate]
+checkingForUpdateButton = "Проверка…"
+installNowButton = "Установить"
+checkForUpdatesButton = "Проверить обновления"
+
+[auth.microsoft.error]
+noProfileTitle = "Ошибка входа:<br>Профиль не настроен"
+noProfileDesc = "Профиль Minecraft не создан. Войдите через лаунчер Minecraft"
+noXboxAccountTitle = "Ошибка входа:<br>Нет аккаунта Xbox"
+noXboxAccountDesc = "К аккаунту Microsoft не привязан Xbox"
+xblBannedTitle = "Ошибка входа:<br>Xbox Live недоступен"
+xblBannedDesc = "Xbox Live недоступен в вашей стране"
+under18Title = "Ошибка входа:<br>Нужно разрешение родителей"
+under18Desc = "Аккаунт младше 18 лет должен быть добавлен в Семью взрослым"
+unknownTitle = "Неизвестная ошибка входа"
+unknownDesc = "Неизвестная ошибка. Подробности в консоли"
+
+[auth.mojang.error]
+methodNotAllowedTitle = "Внутренняя ошибка:<br>Метод не разрешен"
+methodNotAllowedDesc = "Метод не разрешён. Сообщите об ошибке"
+notFoundTitle = "Внутренняя ошибка:<br>Не найдено"
+notFoundDesc = "Точка аутентификации не найдена. Сообщите об ошибке"
+accountMigratedTitle = "Ошибка входа:<br>Аккаунт мигрирован"
+accountMigratedDesc = "Войдите по email вместо логина"
+invalidCredentialsTitle = "Ошибка входа:<br>Неверные данные"
+invalidCredentialsDesc = "Неверный email или пароль. Повторите"
+tooManyAttemptsTitle = "Ошибка входа:<br>Слишком много попыток"
+tooManyAttemptsDesc = "Слишком много попыток входа. Повторите позже"
+invalidTokenTitle = "Ошибка входа:<br>Неверный токен"
+invalidTokenDesc = "Токен доступа недействителен"
+tokenHasProfileTitle = "Ошибка входа:<br>Токен уже с профилем"
+tokenHasProfileDesc = "У токена уже есть профиль. Выбор профиля не реализован"
+credentialsMissingTitle = "Ошибка входа:<br>Нет данных"
+credentialsMissingDesc = "Логин или пароль не отправлены, либо пароль короче 3 символов"
+invalidSaltVersionTitle = "Ошибка входа:<br>Неверная версия соли"
+invalidSaltVersionDesc = "Неверная версия соли"
+unsupportedMediaTypeTitle = "Внутренняя ошибка:<br>Неподдерживаемый тип медиа"
+unsupportedMediaTypeDesc = "Неподдерживаемый тип медиа. Сообщите об ошибке"
+accountGoneTitle = "Ошибка входа:<br>Аккаунт мигрирован"
+accountGoneDesc = "Аккаунт перенесён в Microsoft. Войдите через Microsoft"
+unreachableTitle = "Ошибка входа:<br>Нет связи"
+unreachableDesc = "Нет связи с серверами аутентификации. Проверьте интернет"
+gameNotPurchasedTitle = "Ошибка входа:<br>Игра не куплена"
+gameNotPurchasedDesc = 'Minecraft не куплен. Купите на <a href="https://minecraft.net/">Minecraft.net</a>'
+unknownErrorTitle = "Неизвестная ошибка входа"
+unknownErrorDesc = "Неизвестная ошибка. Подробности в консоли"
