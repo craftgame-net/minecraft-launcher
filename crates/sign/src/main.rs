@@ -47,14 +47,19 @@ fn run(args: Vec<String>) -> Result<()> {
     }
 }
 
-/// Signature file text for `data`. A key without a password ignores
-/// `password`; an empty one counts as none.
+/// Signature file text for `data`. An empty `password` counts as none.
 fn sign(data: &[u8], key: &str, password: Option<&str>, comment: &str) -> Result<String> {
     let key = minisign::SecretKeyBox::from_string(key).context("the secret key is malformed")?;
-    let password = password.filter(|p| !p.is_empty()).map(str::to_owned);
-    let key = key
-        .into_secret_key(password)
-        .context("the secret key cannot be unlocked (wrong password?)")?;
+    // With no password the crate would ask for one on the terminal and
+    // wait forever on a runner: an encrypted key must fail here instead.
+    let key = match password.filter(|p| !p.is_empty()) {
+        Some(password) => key
+            .into_secret_key(Some(password.to_owned()))
+            .context("the secret key cannot be unlocked (wrong password?)")?,
+        None => key
+            .into_unencrypted_secret_key()
+            .context("the secret key is protected by a password, MINISIGN_PASSWORD is empty")?,
+    };
     let signature =
         minisign::sign(None, &key, data, Some(comment), None).context("signing failed")?;
     Ok(signature.into_string())
