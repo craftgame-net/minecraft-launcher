@@ -817,6 +817,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cgnml-sign"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "minisign",
+ "minisign-verify",
+]
+
+[[package]]
 name = "chacha20"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

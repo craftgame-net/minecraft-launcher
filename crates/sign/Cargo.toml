@@ -1,0 +1,13 @@
+[package]
+name = "cgnml-sign"
+description = "Signs and verifies the update manifest in the release workflow"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+minisign = "0.11.0"
+minisign-verify = "0.3.2"

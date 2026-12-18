@@ -261,10 +261,10 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Install minisign
+      - name: Install jq
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends minisign jq
+          sudo apt-get install -y --no-install-recommends jq
 
       - name: Build the update manifest
         env:
@@ -314,6 +314,8 @@ jobs:
           deb=$(ls ./*.deb | head -n1)
           feed latest-linux.yml "$(basename "$deb")"
 
+      # The update key is an SLH-DSA key (rsign2 0.7), which the `minisign`
+      # package of Ubuntu cannot read: the repository's own tool signs.
       - name: Sign the manifest
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -321,19 +323,15 @@ jobs:
           MINISIGN_PASSWORD: ${{ secrets.MINISIGN_PASSWORD }}
         run: |
           test -n "$MINISIGN_KEY" || { echo "Secret MINISIGN_KEY is not set" >&2; exit 1; }
-          key=$(mktemp)
-          trap 'rm -f "$key"' EXIT
-          printf '%s\n' "$MINISIGN_KEY" > "$key"
-          # The password comes from stdin; a key without a password ignores it.
-          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" \
-            -m dist/manifest.json -x dist/manifest.json.minisig \
-            -t "CraftGame Launcher $VERSION"
+          cargo run --release --locked -p cgnml-sign -- sign \
+            dist/manifest.json dist/manifest.json.minisig "CraftGame Launcher $VERSION"
 
       - name: Verify the signature with the key compiled into the launcher
         run: |
           pub=$(grep -oP 'PUBLIC_KEY: &str = "\K[^"]+' crates/core/src/updater/mod.rs)
           test -n "$pub"
-          minisign -V -P "$pub" -m dist/manifest.json -x dist/manifest.json.minisig
+          cargo run --release --locked -p cgnml-sign -- verify \
+            dist/manifest.json dist/manifest.json.minisig "$pub"
 
       - name: Publish the release
         env:
