@@ -130,7 +130,7 @@ jobs:
           toml = toml.replace(f'version = "{base}"', f'version = "{version}"', 1)
           open("Cargo.toml", "w").write(toml)
           lock = open("Cargo.lock").read()
-          for name in ("cgnml", "cgnml-core"):
+          for name in ("cgnml", "cgnml-core", "cgnml-sign"):
               lock, n = re.subn(
                   rf'(name = "{name}"\nversion = ")[^"]+(")', rf'\g<1>{version}\g<2>', lock)
               assert n == 1, name
