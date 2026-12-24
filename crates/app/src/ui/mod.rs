@@ -70,7 +70,10 @@ pub fn open_window_with_backend(cx: &mut App, backend: Rc<dyn Backend>) {
             window_background: WindowBackgroundAppearance::Opaque,
             window_decorations: Some(WindowDecorations::Client),
             is_resizable: false,
-            window_min_size: Some(size(px(theme::WINDOW_WIDTH), px(theme::WINDOW_HEIGHT))),
+            // On Windows, GPUI adds a wrong border size to the minimum after a settings
+            // change while minimized, so the window would grow on restore.
+            window_min_size: (!cfg!(windows))
+                .then(|| size(px(theme::WINDOW_WIDTH), px(theme::WINDOW_HEIGHT))),
             app_owns_titlebar_drag: true,
             app_id: Some("craftgame-launcher".into()),
             ..Default::default()
