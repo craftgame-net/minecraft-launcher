@@ -759,7 +759,7 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "cgnml"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "async-channel",
@@ -780,7 +780,7 @@ dependencies = [
 
 [[package]]
 name = "cgnml-core"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "chrono",
  "dirs",
@@ -818,7 +818,7 @@ dependencies = [
 
 [[package]]
 name = "cgnml-sign"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "anyhow",
  "minisign",
